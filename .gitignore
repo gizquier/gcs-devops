@@ -1,0 +1,9 @@
+# Archivos temporales y logs
+tmp.log
+*.log
+
+# Dependencias instaladas (se reproducen con package.json + package-lock.json)
+node_modules/
+
+# Configuración sensible local (nunca versionar)
+.env
