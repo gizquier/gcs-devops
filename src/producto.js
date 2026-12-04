@@ -1,19 +1,39 @@
-const stockValido = (stock) => Number.isInteger(stock)
-  && stock >= 0 && stock <= 2147483647;
-
-function validarProducto(body) {
-  const fallo = (mensaje) => ({ ok: false, mensaje });
-  if (body === null || typeof body !== 'object'
-      || Array.isArray(body))
-    return fallo('Se requiere un objeto JSON');
-  if (typeof body.nombre !== 'string')
-    return fallo('nombre debe ser texto');
-  const nombre = body.nombre.trim();
-  const longitud = [...nombre].length;
-  if (longitud < 1 || longitud > 100)
-    return fallo('nombre: de 1 a 100 caracteres');
-  if (!stockValido(body.stock))
-    return fallo('stock: entero entre 0 y 2147483647');
-  return { ok: true, valor: { nombre, stock: body.stock } };
+function stockValido(valor) {
+  return typeof valor === 'number' && Number.isInteger(valor) && valor >= 0 && valor <= 2147483647;
 }
+
+function validarProducto(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    const err = new Error('El cuerpo debe ser un objeto JSON');
+    err.codigo = 'VALIDACION';
+    err.status = 400;
+    throw err;
+  }
+
+  if (typeof payload.nombre !== 'string') {
+    const err = new Error('El nombre debe ser una cadena de texto');
+    err.codigo = 'VALIDACION';
+    err.status = 400;
+    throw err;
+  }
+
+  const nombreLimpio = payload.nombre.trim();
+  const longitudUnicode = [...nombreLimpio].length;
+  if (longitudUnicode < 1 || longitudUnicode > 100) {
+    const err = new Error('El nombre debe tener entre 1 y 100 caracteres Unicode');
+    err.codigo = 'VALIDACION';
+    err.status = 400;
+    throw err;
+  }
+
+  if (!stockValido(payload.stock)) {
+    const err = new Error('El stock debe ser un entero entre 0 y 2147483647');
+    err.codigo = 'VALIDACION';
+    err.status = 400;
+    throw err;
+  }
+
+  return { nombre: nombreLimpio, stock: payload.stock };
+}
+
 module.exports = { stockValido, validarProducto };
