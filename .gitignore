@@ -6,5 +6,6 @@ tmp.log
 node_modules/
 coverage/
 
+
 # Configuración sensible local (nunca versionar)
 .env
