@@ -97,3 +97,7 @@ Jest mide cobertura del servidor; no ejecuta el JavaScript del navegador. Las
 interacciones de la interfaz se comprueban en el recorrido real del taller.
 La auditoría de producción se distingue de las advertencias de herramientas de
 desarrollo. No ejecutar npm audit fix --force sin evaluar sus cambios de API.
+
+## Verificación local y variables de entorno
+- Copie `.env.example` a `.env` para configurar su entorno local sin versionar credenciales ni secretos.
+- Sin `PORT`, la aplicación escucha por defecto en el puerto `3000`; para verificar en el puerto `3001` ejecute `PORT=3001 npm start` y compruebe `curl -s http://127.0.0.1:3001/health`.
