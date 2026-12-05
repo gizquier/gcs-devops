@@ -1,18 +1,23 @@
-function manejadorErrores(err, req, res, _next) {
-  if (err.type === 'entity.parse.failed' || err instanceof SyntaxError) {
-    return res.status(400).json({
-      error: { codigo: 'JSON_INVALIDO', mensaje: 'El cuerpo de la solicitud no es JSON válido' }
-    });
-  }
-  if (err.type === 'entity.too.large') {
-    return res.status(413).json({
-      error: { codigo: 'PAYLOAD_GRANDE', mensaje: 'El cuerpo excede el límite de 16 KiB' }
-    });
-  }
-  const status = err.status || 500;
-  const codigo = err.codigo || 'ERROR_INTERNO';
-  const mensaje = err.message || 'Error interno del servidor';
-  return res.status(status).json({ error: { codigo, mensaje } });
+function enviarError(res, estado, codigo, mensaje) {
+  return res.status(estado).json({ error: { codigo, mensaje } });
 }
-
-module.exports = { manejadorErrores };
+function manejarError(err, req, res, next) {
+  if (res.headersSent) return next(err);
+  const fallos = {
+    'entity.parse.failed':
+      [400, 'JSON_INVALIDO', 'JSON mal formado'],
+    'entity.too.large':
+      [413, 'CUERPO_EXCESIVO', 'Limite: 16 KiB']
+  };
+  if (Object.hasOwn(fallos, err.type))
+    return enviarError(res, ...fallos[err.type]);
+  if (err.status === 415)
+    return enviarError(res, 415, 'TIPO_NO_ADMITIDO',
+      'Formato de cuerpo no admitido');
+  if (err.status >= 400 && err.status < 500)
+    return enviarError(res, err.status, 'SOLICITUD_INVALIDA',
+      'Solicitud no valida');
+  console.error('Error interno de la API');
+  return enviarError(res, 500, 'INTERNO', 'Error interno');
+}
+module.exports = { enviarError, manejarError };
